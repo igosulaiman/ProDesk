@@ -12,9 +12,9 @@ Wallpaper produktivitas interaktif untuk laptop dan PC (lewat Lively Wallpaper) 
 ## Pemasangan pertama
 
 1. `npm.cmd install`
-2. `npx wrangler d1 create prodesk-db`, lalu salin `database_id` ke `wrangler.jsonc`
+2. `npx.cmd wrangler d1 create prodesk-db`, lalu salin `database_id` ke `wrangler.jsonc`
 3. `npm.cmd run db:migrate`
-4. `npx wrangler secret put SETUP_CODE` dan isi kode pendaftaran perangkat (simpan baik-baik)
+4. `npx.cmd wrangler secret put SETUP_CODE` dan isi kode pendaftaran perangkat (simpan baik-baik)
 5. `npm.cmd run deploy`
 
 ## Memperbarui

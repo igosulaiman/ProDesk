@@ -13,8 +13,7 @@
     {
       "binding": "DB",
       "database_name": "prodesk-db",
-      // Ganti dengan database_id dari perintah: npx wrangler d1 create prodesk-db
-      "database_id": "GANTI_DENGAN_DATABASE_ID",
+      "database_id": "f4e5c8b4-90df-4e1b-8002-16e2a725aa15",
       "migrations_dir": "migrations"
     }
   ],
