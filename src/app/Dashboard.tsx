@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { clock } from '../lib/date';
 import { finishIfDue } from '../lib/focus';
 import { getDoc, useSync } from '../lib/store';
@@ -7,6 +7,8 @@ import { Ambient } from './Ambient';
 import { Calendar } from './Calendar';
 import { Deadlines } from './Deadlines';
 import { FocusPanel } from './FocusPanel';
+import { NotesLayer, NotesPanel } from './Notes';
+import { QuickLinks } from './QuickLinks';
 import { ProjectBoard } from './ProjectBoard';
 import { Shelf } from './Shelf';
 import { TimeRail } from './TimeRail';
@@ -30,6 +32,8 @@ function SyncChip() {
 
 export function Dashboard({ device, onLogout }: { device: string; onLogout: () => void }) {
   const now = useNow();
+  const mainRef = useRef<HTMLDivElement>(null);
+  const layer = () => mainRef.current;
   const dayLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export function Dashboard({ device, onLogout }: { device: string; onLogout: () =
       <aside class="icon-zone" aria-label="Zona ikon Desktop">
         <p>ikon Desktop</p>
       </aside>
-      <div class="main">
+      <div class="main" ref={mainRef}>
         <header class="topbar">
           <div class="clock-block">
             <p class="day">{dayLabel}</p>
@@ -67,12 +71,15 @@ export function Dashboard({ device, onLogout }: { device: string; onLogout: () =
           </div>
           <div class="col col-focus">
             <FocusPanel />
+            <NotesPanel layer={layer} />
           </div>
           <div class="col col-plan">
             <Calendar />
+            <QuickLinks />
           </div>
         </div>
         <Shelf now={now} />
+        <NotesLayer layer={layer} />
       </div>
     </div>
   );

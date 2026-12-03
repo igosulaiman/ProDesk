@@ -326,6 +326,44 @@ input[type='date'], input[type='time'] { color-scheme: dark; }
 .warn-text { color: var(--warn); margin: 0; }
 .danger-text { color: var(--danger); }
 
+/* Sticky notes */
+.notes-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.notes-panel { border-style: dashed; border-color: var(--line-strong); background: transparent; min-height: 200px; }
+.notes-panel p { margin: 4px 0 0; }
+.note { position: relative; width: 220px; border-radius: 6px; padding: 26px 12px 10px; color: var(--ground); }
+.note.floating { position: absolute; pointer-events: auto; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.note-tape {
+  position: absolute; top: -10px; left: 50%; margin-left: -40px; width: 80px; height: 24px;
+  border: 0; border-radius: 4px; background: rgba(127, 167, 217, .6); cursor: grab; touch-action: none;
+}
+.note-tape:active { cursor: grabbing; }
+.note-del {
+  position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border: 0; border-radius: 6px;
+  background: transparent; color: #3A4656; display: flex; align-items: center; justify-content: center;
+}
+.note-del:hover { background: rgba(0, 0, 0, .08); }
+.note-text { width: 100%; border: 0; background: transparent; resize: none; font-size: 15px; line-height: 1.4; color: var(--ground); }
+.note-text::placeholder { color: #5A6472; }
+.notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.notes-grid .note { width: auto; padding-top: 30px; }
+.narrow-only { display: none; }
+
+/* Buka cepat */
+.link-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.link-tile {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 10px; min-width: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--text);
+  text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.link-tile:hover { background: var(--raise); color: var(--accent-text); }
+.link-mark { width: 30px; height: 30px; flex: none; border-radius: 8px; background: #3E5A7A; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--text); }
+.link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-edit { list-style: none; margin: 8px 0 0; padding: 0; }
+.link-edit li { display: flex; align-items: center; gap: 8px; min-height: 42px; border-bottom: 1px solid var(--line); }
+.link-edit-name { width: 96px; flex: none; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-edit-url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-name-input { width: 110px; }
+
 /* Laptop kecil dan tablet */
 @media (max-width: 1280px) {
   .grid { grid-template-columns: 1fr 1fr; }
@@ -356,6 +394,11 @@ input[type='date'], input[type='time'] { color-scheme: dark; }
   .focus-actions { flex-wrap: wrap; }
   .shelf { flex-direction: column; align-items: stretch; padding: 10px 16px; }
   .cat-track { flex: none; }
+  .notes-layer, .wide-only { display: none; }
+  .narrow-only { display: grid; }
+  .notes-panel { min-height: 0; }
+  .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .link-tile { min-height: 52px; }
   .bookshelf { flex-wrap: wrap; gap: 12px; }
   .shelf-label { width: auto; }
   .spines { overflow-x: auto; max-width: 100%; }

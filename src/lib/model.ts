@@ -90,8 +90,26 @@ export interface Page extends Base {
 
 export const pageId = (book: Book, date: string) => `${book.id}@${book.kind === 'harian' ? date : 'isi'}`;
 
+// Posisi sticky disimpan sebagai pecahan lebar dan tinggi area kerja (0 sampai 1),
+// supaya tetap di tempat yang sama di layar laptop dan PC yang ukurannya berbeda.
+export interface Note extends Base {
+  text: string;
+  color: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface QuickLink extends Base {
+  name: string;
+  url: string;
+  order: number;
+}
+
 export interface Doc {
   schema: 1;
+  notes: Record<string, Note>;
+  links: Record<string, QuickLink>;
   books: Record<string, Book>;
   pages: Record<string, Page>;
   categories: Record<string, Category>;
@@ -103,8 +121,17 @@ export interface Doc {
   deadlines: Record<string, Deadline>;
 }
 
-export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions' | 'events' | 'deadlines' | 'books' | 'pages';
-export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions', 'events', 'deadlines', 'books', 'pages'];
+export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions' | 'events' | 'deadlines' | 'books' | 'pages' | 'notes' | 'links';
+export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions', 'events', 'deadlines', 'books', 'pages', 'notes', 'links'];
+
+const DEFAULT_LINKS: [string, string][] = [
+  ['inspire', 'https://inspire.unsil.ac.id'],
+  ['increase', 'https://increase.unsil.ac.id'],
+  ['silaris', 'https://silaris.unsil.ac.id'],
+  ['Krised', 'https://krised.com'],
+  ['Web LPPM', 'https://lppm.unsil.ac.id'],
+  ['Typing Race', 'https://typing-race.kriselinsv.workers.dev']
+];
 export const JOURNAL_ID = 'book-jurnal';
 
 // Koleksi yang itemnya punya kategori, untuk dipindah saat kategori dihapus.
@@ -128,7 +155,9 @@ export function emptyDoc(): Doc {
     events: {},
     deadlines: {},
     books: { [JOURNAL_ID]: { id: JOURNAL_ID, title: 'Jurnal', kind: 'harian', color: 0, order: 0, mood: true, updatedAt: at } },
-    pages: {}
+    pages: {},
+    notes: {},
+    links: Object.fromEntries(DEFAULT_LINKS.map(([name, url], i) => [`link-${i}`, { id: `link-${i}`, name, url, order: i, updatedAt: at }]))
   };
 }
 
@@ -146,7 +175,9 @@ export function normalize(raw: unknown): Doc {
     events: r.events ?? {},
     deadlines: r.deadlines ?? {},
     books: { ...base.books, ...(r.books ?? {}) },
-    pages: r.pages ?? {}
+    pages: r.pages ?? {},
+    notes: r.notes ?? {},
+    links: { ...base.links, ...(r.links ?? {}) }
   };
 }
 
