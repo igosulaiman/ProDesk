@@ -280,6 +280,52 @@ select.input { padding: 0 8px; }
 .dl-list .small { margin: 2px 0 0; }
 input[type='date'], input[type='time'] { color-scheme: dark; }
 
+/* Rak buku */
+.bookshelf { display: flex; align-items: flex-end; gap: 22px; flex: none; }
+.shelf-label { align-self: center; width: 140px; }
+.shelf-title { margin: 0; font-size: 16px; font-weight: 700; }
+.shelf-label p { margin: 4px 0 8px; }
+.spines { display: flex; align-items: flex-end; gap: 8px; padding: 0 6px; border-bottom: 4px solid var(--line-strong); min-height: 110px; }
+.spine {
+  width: 44px; border: 0; border-radius: 6px 6px 2px 2px; padding: 8px 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.spine.daily { box-shadow: inset 0 7px 0 rgba(255, 255, 255, .28); }
+.spine span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 86px; }
+.spine:hover { filter: brightness(1.12); }
+.add-book { align-self: center; width: 190px; }
+.btn.dashed { border-style: dashed; border-color: #5B6B7E; }
+
+/* Jendela buku */
+.book-dialog {
+  width: min(1160px, 94vw); max-height: 92vh; overflow: auto; padding: 24px 28px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 20px;
+}
+.book-dialog::backdrop { background: rgba(10, 14, 20, .72); }
+.book-dialog h2 { margin: 0; font-size: 26px; font-weight: 800; }
+.book-dialog .panel-head p { margin: 2px 0 0; }
+.book-single, .book-daily { margin-top: 18px; }
+.book-daily { display: flex; gap: 26px; }
+.book-side { width: 320px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.book-side p { margin: 0; }
+.book-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.between { justify-content: space-between; }
+.mini-month { background: var(--ground); border-radius: 12px; padding: 10px; }
+.mini-month .month { margin-top: 6px; }
+.small-day { height: 34px; font-size: 13px; }
+.center-text { text-align: center; }
+.full { width: 100%; margin-top: 6px; }
+.recent { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.recent-item { text-align: left; border: 0; border-radius: 8px; background: transparent; padding: 6px 8px; }
+.recent-item:hover { background: var(--raise); }
+.recent-date { display: block; font-size: 12px; font-weight: 700; color: var(--accent-text); }
+.recent-snip { display: block; font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-date { margin: 0; font-size: 20px; font-weight: 800; }
+.page { min-height: 360px; width: 100%; font-size: 16px; line-height: 1.6; resize: vertical; }
+.book-single .page { min-height: 440px; }
+.warn-text { color: var(--warn); margin: 0; }
+.danger-text { color: var(--danger); }
+
 /* Laptop kecil dan tablet */
 @media (max-width: 1280px) {
   .grid { grid-template-columns: 1fr 1fr; }
@@ -310,6 +356,15 @@ input[type='date'], input[type='time'] { color-scheme: dark; }
   .focus-actions { flex-wrap: wrap; }
   .shelf { flex-direction: column; align-items: stretch; padding: 10px 16px; }
   .cat-track { flex: none; }
+  .bookshelf { flex-wrap: wrap; gap: 12px; }
+  .shelf-label { width: auto; }
+  .spines { overflow-x: auto; max-width: 100%; }
+  .add-book { width: 100%; }
+  .book-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; padding: 16px; }
+  .book-daily { flex-direction: column; }
+  .book-side { width: 100%; }
+  .book-main { order: -1; }
+  .page { min-height: 260px; }
   .summary { justify-content: space-between; margin: 8px 0 4px; }
   .summary dd { font-size: 26px; }
 }

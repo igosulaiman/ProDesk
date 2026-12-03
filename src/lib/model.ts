@@ -70,8 +70,30 @@ export interface Deadline extends Base {
   done: boolean;
 }
 
+export type BookKind = 'harian' | 'tunggal';
+
+export interface Book extends Base {
+  title: string;
+  kind: BookKind;
+  color: number;
+  order: number;
+  mood?: boolean;
+}
+
+// Satu halaman buku. Buku harian: id = bookId@tanggal. Buku satu halaman: id = bookId@isi.
+export interface Page extends Base {
+  bookId: string;
+  date: string;
+  text: string;
+  mood?: string;
+}
+
+export const pageId = (book: Book, date: string) => `${book.id}@${book.kind === 'harian' ? date : 'isi'}`;
+
 export interface Doc {
   schema: 1;
+  books: Record<string, Book>;
+  pages: Record<string, Page>;
   categories: Record<string, Category>;
   tasks: Record<string, Task>;
   rules: Record<string, Rule>;
@@ -81,8 +103,9 @@ export interface Doc {
   deadlines: Record<string, Deadline>;
 }
 
-export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions' | 'events' | 'deadlines';
-export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions', 'events', 'deadlines'];
+export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions' | 'events' | 'deadlines' | 'books' | 'pages';
+export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions', 'events', 'deadlines', 'books', 'pages'];
+export const JOURNAL_ID = 'book-jurnal';
 
 // Koleksi yang itemnya punya kategori, untuk dipindah saat kategori dihapus.
 export const CATEGORIZED: ('tasks' | 'rules' | 'events' | 'deadlines')[] = ['tasks', 'rules', 'events', 'deadlines'];
@@ -103,7 +126,9 @@ export function emptyDoc(): Doc {
     focus: {},
     sessions: {},
     events: {},
-    deadlines: {}
+    deadlines: {},
+    books: { [JOURNAL_ID]: { id: JOURNAL_ID, title: 'Jurnal', kind: 'harian', color: 0, order: 0, mood: true, updatedAt: at } },
+    pages: {}
   };
 }
 
@@ -119,7 +144,9 @@ export function normalize(raw: unknown): Doc {
     focus: r.focus ?? {},
     sessions: r.sessions ?? {},
     events: r.events ?? {},
-    deadlines: r.deadlines ?? {}
+    deadlines: r.deadlines ?? {},
+    books: { ...base.books, ...(r.books ?? {}) },
+    pages: r.pages ?? {}
   };
 }
 

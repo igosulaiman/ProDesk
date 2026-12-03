@@ -2,6 +2,7 @@ import { isoOf } from '../lib/date';
 import { sessionsOn } from '../lib/focus';
 import { live } from '../lib/model';
 import { useDoc } from '../lib/store';
+import { Bookshelf } from './Bookshelf';
 import { Cat } from './Cat';
 
 export function Shelf({ now }: { now: Date }) {
@@ -12,7 +13,8 @@ export function Shelf({ now }: { now: Date }) {
   const done = live(doc.tasks).filter((t) => t.done && t.date === today).length;
 
   return (
-    <section class="shelf" aria-label="Rak dan ringkasan hari ini">
+    <section class="shelf" aria-label="Rak buku dan ringkasan hari ini">
+      <Bookshelf />
       <Cat />
       <dl class="summary">
         <div><dt>sesi fokus</dt><dd>{sessions.length}</dd></div>
