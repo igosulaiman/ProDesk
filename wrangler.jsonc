@@ -1,0 +1,22 @@
+{
+  // ProDesk: satu Worker yang melayani tampilan (folder dist) dan API (/api/*).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "prodesk",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "prodesk-db",
+      // Ganti dengan database_id dari perintah: npx wrangler d1 create prodesk-db
+      "database_id": "GANTI_DENGAN_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
