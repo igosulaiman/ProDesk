@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, ApiError } from './api';
-import { Base, CollectionKey, Doc, emptyDoc, merge, normalize, prune, recurringFor, rollover } from './model';
+import { Base, CollectionKey, COLLECTIONS, Doc, emptyDoc, merge, normalize, prune, recurringFor, rollover } from './model';
 import { todayIso } from './date';
 
 export type SyncStatus = 'tersimpan' | 'menyimpan' | 'offline' | 'galat';
@@ -53,8 +53,17 @@ function setStatus(s: SyncStatus, note = '') {
 
 export const getDoc = () => snap.doc;
 
+// Sinyal kecil untuk kucing: kapan terakhir kali ada yang patut dirayakan di perangkat ini.
+let cheerAt = 0;
+export const cheer = () => {
+  cheerAt = Date.now();
+  listeners.forEach((fn) => fn());
+};
+export const lastCheer = () => cheerAt;
+
 export function mutate(change: (draft: Doc) => void) {
-  const draft: Doc = { ...snap.doc, categories: { ...snap.doc.categories }, tasks: { ...snap.doc.tasks }, rules: { ...snap.doc.rules } };
+  const draft = { ...snap.doc } as Doc;
+  for (const key of COLLECTIONS) (draft as any)[key] = { ...snap.doc[key] };
   change(draft);
   snap = { ...snap, doc: draft, dirty: true };
   emit();

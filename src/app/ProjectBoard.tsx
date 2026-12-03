@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { fmtIso, relativeDayLabel, shiftIso, todayIso } from '../lib/date';
 import { carriedDays, Category, FREQ_LABEL, Freq, live, newId, Task } from '../lib/model';
-import { ensureDay, mutate, put, remove, useDoc } from '../lib/store';
+import { cheer, ensureDay, mutate, put, remove, useDoc } from '../lib/store';
 import { CategoryManager } from './CategoryManager';
 
 const STUCK_DAYS = 3;
@@ -29,7 +29,10 @@ function TaskRow({ task, cats, today }: { task: Task; cats: Record<string, Categ
   const catName = cats[task.categoryId]?.name ?? 'Umum';
   const boxId = `t-${task.id}`;
 
-  const toggle = () => mutate((d) => put(d, 'tasks', { ...task, done: !task.done }));
+  const toggle = () => {
+    mutate((d) => put(d, 'tasks', { ...task, done: !task.done }));
+    if (!task.done) cheer();
+  };
   const del = () => mutate((d) => remove(d, 'tasks', task.id));
   const toTomorrow = () => mutate((d) => put(d, 'tasks', { ...task, date: shiftIso(today, 1), from: undefined }));
   const stopRepeat = () => {

@@ -158,10 +158,89 @@ select.input { padding: 0 8px; }
 .cat-list { list-style: none; margin: 0; padding: 0; }
 .cat-list li { display: flex; align-items: center; gap: 8px; min-height: 50px; border-bottom: 1px solid var(--line); flex-wrap: wrap; padding: 4px 0; }
 
+/* Suasana: lapisan latar mengikuti waktu dan cuaca */
+.shell { position: relative; }
+.ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; transition: background 2s; }
+.ambient-pagi { background: linear-gradient(to bottom, rgba(156, 195, 232, .16), transparent 60%); }
+.ambient-siang { background: linear-gradient(to bottom, rgba(183, 205, 233, .06), transparent 60%); }
+.ambient-senja { background: linear-gradient(to bottom, rgba(229, 154, 107, .15), transparent 60%); }
+.ambient-malam { background: linear-gradient(to bottom, rgba(70, 88, 150, .2), transparent 60%); }
+.tone-mendung { background: linear-gradient(to bottom, rgba(150, 162, 178, .13), transparent 60%); }
+.drop {
+  position: absolute; top: -24px; width: 1.5px; height: 16px; border-radius: 1px;
+  background: rgba(183, 205, 233, .38); animation: fall 1.4s linear infinite;
+}
+@keyframes fall { to { transform: translateY(110vh); } }
+.icon-zone, .main { position: relative; z-index: 1; }
+
+/* Garis waktu di atas */
+.topbar { align-items: stretch; flex-wrap: nowrap; }
+.clock-block { flex: none; width: 280px; }
+.topbar-right { flex: none; align-self: flex-start; }
+.rail-card {
+  flex: 1; min-width: 0; background: var(--panel); border: 1px solid #2F3A48; border-radius: 16px;
+  padding: 12px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.rail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rail-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.rail-ambient { font-size: 14px; font-weight: 700; color: var(--accent-text); }
+.rail { position: relative; height: 26px; background: var(--ground); border-radius: 8px; }
+.rail-focus { position: absolute; bottom: 4px; height: 8px; background: var(--accent); border-radius: 4px; }
+.rail-focus.running { background: var(--accent-text); }
+.rail-now { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--text); }
+.rail-hours { display: flex; justify-content: space-between; font-size: 12px; color: #8C99A8; font-variant-numeric: tabular-nums; }
+
+/* Fokus */
+.focus { border-color: var(--line-strong); border-radius: 20px; display: flex; flex-direction: column; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg-btn { min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
+.seg-btn:hover { background: var(--raise); }
+.seg-btn.on { border-color: var(--accent); background: var(--raise); color: var(--accent-text); font-weight: 700; }
+.focus-body { display: flex; flex-direction: column; align-items: center; padding: 18px 0 8px; }
+.focus-body > p { margin: 0; }
+.timer { font-size: 140px; line-height: 1; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.center-chips { justify-content: center; }
+.chip.on-soft { background: #3E5A7A; border-color: transparent; font-weight: 700; }
+.focus-actions { margin-top: 10px; flex-wrap: nowrap; }
+.btn.big { flex: 2; min-height: 54px; font-size: 19px; border-radius: 12px; }
+.btn.big-soft { flex: 1; min-height: 54px; font-size: 16px; border-radius: 12px; }
+.focus-stats { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.focus-stats h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.focus-stats p { margin: 0; }
+.bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-top: 6px; }
+.bar-row > span:first-child { width: 72px; }
+.bar-row > span:last-child { width: 56px; text-align: right; }
+.bar { flex: 1; height: 8px; background: var(--ground); border-radius: 4px; }
+.bar > div { height: 8px; border-radius: 4px; background: var(--accent); }
+
+/* Rak bawah dan kucing */
+.shelf {
+  position: relative; display: flex; align-items: flex-end; gap: 24px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 26px 10px;
+  min-height: 140px;
+}
+.cat-track { position: relative; flex: 1; min-width: 0; height: 118px; border-bottom: 4px solid var(--line-strong); }
+.cat { position: absolute; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.cat-btn { border: 0; background: transparent; padding: 0; line-height: 0; border-radius: 12px; }
+.cat-btn:hover { background: var(--raise); }
+.cat-heart { position: absolute; top: -10px; right: 12px; }
+.cat-z { position: absolute; top: 4px; right: 0; font-size: 16px; font-weight: 800; color: var(--accent); }
+.leg { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .leg { animation: step .42s ease-in-out infinite alternate; }
+.walking .leg2 { animation-delay: -.42s; }
+@keyframes step { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+.summary { display: flex; gap: 30px; margin: 0 0 14px; }
+.summary div { display: flex; flex-direction: column-reverse; }
+.summary dd { margin: 0; font-size: 34px; font-weight: 800; line-height: 1; }
+.summary dt { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
 /* Laptop kecil dan tablet */
 @media (max-width: 1280px) {
   .grid { grid-template-columns: 1fr 1fr; }
   .grid > .board { grid-column: 1 / -1; }
+  .topbar { flex-wrap: wrap; }
+  .rail-card { order: 3; flex-basis: 100%; }
+  .timer { font-size: 110px; }
 }
 
 /* HP */
@@ -177,6 +256,14 @@ select.input { padding: 0 8px; }
   .add-row select.input { flex: 1; }
   .icon-btn { width: 44px; height: 44px; }
   .chip { min-height: 40px; }
+  .clock-block { width: auto; }
+  .timer { font-size: 76px; }
+  .grid > .focus { order: -1; }
+  .focus-actions { flex-wrap: wrap; }
+  .shelf { flex-direction: column; align-items: stretch; padding: 10px 16px; }
+  .cat-track { flex: none; }
+  .summary { justify-content: space-between; margin: 8px 0 4px; }
+  .summary dd { font-size: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

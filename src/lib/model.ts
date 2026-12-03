@@ -33,15 +33,39 @@ export interface Rule extends Base {
   start: string;
 }
 
+export type FocusMode = 'fokus' | 'rehat' | 'panjang';
+
+// Satu-satunya item di koleksi focus, id 'current'. Waktu selesai disimpan sebagai jam
+// (bukan sisa detik), jadi semua perangkat menampilkan hitung mundur yang sama.
+export interface FocusState extends Base {
+  mode: FocusMode;
+  categoryId: string;
+  running: boolean;
+  endsAt: number;
+  leftMs: number;
+  segmentStart: number;
+  cycle: number;
+}
+
+export interface Session extends Base {
+  categoryId: string;
+  start: number;
+  end: number;
+  minutes: number;
+  date: string;
+}
+
 export interface Doc {
   schema: 1;
   categories: Record<string, Category>;
   tasks: Record<string, Task>;
   rules: Record<string, Rule>;
+  focus: Record<string, FocusState>;
+  sessions: Record<string, Session>;
 }
 
-export type CollectionKey = 'categories' | 'tasks' | 'rules';
-export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules'];
+export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions';
+export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions'];
 
 export const FREQ_LABEL: Record<Freq, string> = { harian: 'tiap hari', mingguan: 'tiap minggu', bulanan: 'tiap bulan' };
 
@@ -55,7 +79,9 @@ export function emptyDoc(): Doc {
     schema: 1,
     categories: Object.fromEntries(cats.map(([id, name], i) => [id, { id, name, order: i, updatedAt: at }])),
     tasks: {},
-    rules: {}
+    rules: {},
+    focus: {},
+    sessions: {}
   };
 }
 
@@ -67,7 +93,9 @@ export function normalize(raw: unknown): Doc {
     schema: 1,
     categories: { ...base.categories, ...(r.categories ?? {}) },
     tasks: r.tasks ?? {},
-    rules: r.rules ?? {}
+    rules: r.rules ?? {},
+    focus: r.focus ?? {},
+    sessions: r.sessions ?? {}
   };
 }
 

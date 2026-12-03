@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { clock } from '../lib/date';
-import { useSync } from '../lib/store';
+import { finishIfDue } from '../lib/focus';
+import { getDoc, useSync } from '../lib/store';
+import { useNow } from '../lib/useNow';
+import { Ambient } from './Ambient';
+import { FocusPanel } from './FocusPanel';
 import { ProjectBoard } from './ProjectBoard';
+import { Shelf } from './Shelf';
+import { TimeRail } from './TimeRail';
 
 const STATUS_TEXT = {
   tersimpan: 'Tersimpan',
@@ -9,15 +15,6 @@ const STATUS_TEXT = {
   offline: 'Offline, perubahan menunggu internet',
   galat: 'Gagal tersimpan'
 } as const;
-
-function useNow(stepMs = 1000) {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), stepMs);
-    return () => window.clearInterval(t);
-  }, [stepMs]);
-  return now;
-}
 
 function SyncChip() {
   const { status, note } = useSync();
@@ -42,17 +39,23 @@ export function Dashboard({ device, onLogout }: { device: string; onLogout: () =
   const now = useNow();
   const dayLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+  useEffect(() => {
+    finishIfDue(getDoc());
+  }, [now]);
+
   return (
     <div class="shell">
+      <Ambient now={now} />
       <aside class="icon-zone" aria-label="Zona ikon Desktop">
         <p>ikon Desktop</p>
       </aside>
       <div class="main">
         <header class="topbar">
-          <div>
+          <div class="clock-block">
             <p class="day">{dayLabel}</p>
             <p class="time">{clock(now)}</p>
           </div>
+          <TimeRail now={now} />
           <div class="topbar-right">
             <SyncChip />
             <details class="device">
@@ -66,9 +69,10 @@ export function Dashboard({ device, onLogout }: { device: string; onLogout: () =
         </header>
         <div class="grid">
           <ProjectBoard />
-          <Upcoming title="Fokus" text="Timer fokus, garis waktu, dan kucing menyusul di modul berikutnya." />
-          <Upcoming title="Kalender" text="Kalender, acara, dan tenggat menyusul setelah modul fokus." />
+          <FocusPanel />
+          <Upcoming title="Kalender" text="Kalender, acara, dan tenggat menyusul di modul berikutnya." />
         </div>
+        <Shelf now={now} />
       </div>
     </div>
   );
