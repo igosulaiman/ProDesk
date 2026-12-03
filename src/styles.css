@@ -234,10 +234,56 @@ select.input { padding: 0 8px; }
 .summary dd { margin: 0; font-size: 34px; font-weight: 800; line-height: 1; }
 .summary dt { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
+/* Kolom */
+.col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.stack-tight { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+/* Garis waktu: acara di lajur atas */
+.rail-event {
+  position: absolute; top: 2px; height: 14px; padding: 0 6px; box-sizing: border-box;
+  background: #4A5D74; border-radius: 4px; font-size: 11px; line-height: 14px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rail { height: 30px; }
+
+/* Kalender */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 10px; text-align: center; }
+.wd { font-size: 12px; font-weight: 600; color: #8C99A8; padding: 2px 0; }
+.cal-day {
+  height: 38px; border: 1.5px solid transparent; border-radius: 8px; background: transparent; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 14px; color: var(--soft);
+}
+.cal-day:hover { background: var(--raise); }
+.cal-day.sel { border-color: var(--accent); background: var(--raise); }
+.cal-day.today { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.cal-day.today.sel { border-color: var(--text); }
+.dots { display: flex; gap: 3px; height: 4px; }
+.dot-ev, .dot-dl { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.cal-day.today .dot-ev { background: var(--on-accent); }
+.dot-dl { background: var(--warn); }
+.agenda-head { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.agenda-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.agenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.agenda li { display: flex; align-items: center; gap: 10px; background: var(--ground); border-radius: 10px; padding: 6px 6px 6px 12px; }
+.agenda-time { width: 92px; flex: none; font-size: 13px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.agenda-time.warn { color: var(--warn); }
+.agenda-title { font-size: 14px; font-weight: 600; }
+
+/* Tenggat */
+.dl-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dl-list li { display: flex; align-items: center; gap: 12px; background: var(--ground); border-radius: 10px; padding: 8px 8px 8px 14px; }
+.dl-left { width: 84px; flex: none; font-size: 20px; font-weight: 800; color: var(--accent-text); }
+.dl-left.soon { color: var(--warn); }
+.dl-left.late { color: var(--danger); font-size: 16px; }
+.dl-title { margin: 0; font-size: 15px; font-weight: 600; }
+.dl-list .small { margin: 2px 0 0; }
+input[type='date'], input[type='time'] { color-scheme: dark; }
+
 /* Laptop kecil dan tablet */
 @media (max-width: 1280px) {
   .grid { grid-template-columns: 1fr 1fr; }
-  .grid > .board { grid-column: 1 / -1; }
+  .grid > .col-work { grid-column: 1 / -1; }
   .topbar { flex-wrap: wrap; }
   .rail-card { order: 3; flex-basis: 100%; }
   .timer { font-size: 110px; }
@@ -258,7 +304,9 @@ select.input { padding: 0 8px; }
   .chip { min-height: 40px; }
   .clock-block { width: auto; }
   .timer { font-size: 76px; }
-  .grid > .focus { order: -1; }
+  .grid > .col-focus { order: -1; }
+  .col { gap: 14px; }
+  .cal-day { height: 44px; }
   .focus-actions { flex-wrap: wrap; }
   .shelf { flex-direction: column; align-items: stretch; padding: 10px 16px; }
   .cat-track { flex: none; }

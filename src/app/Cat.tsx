@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useMotion } from '../lib/ambient';
 import { focusOf } from '../lib/focus';
-import { live } from '../lib/model';
+import { hasLateDeadline, live } from '../lib/model';
 import { lastCheer, useDoc } from '../lib/store';
 
-type Mood = 'walk' | 'happy' | 'stretch' | 'sleep' | 'idle';
+type Mood = 'walk' | 'happy' | 'stretch' | 'sleep' | 'sad' | 'idle';
 
 const HOME = 72;
 const NAP_SPOT = 18;
@@ -14,6 +14,7 @@ const LABEL: Record<Mood, string> = {
   happy: 'Kucing senang. Klik untuk mengelus lagi',
   stretch: 'Kucing menguap, sesi fokus selesai',
   sleep: 'Kucing tidur selama kamu fokus',
+  sad: 'Kucing lesu, ada tenggat yang lewat',
   idle: 'Kucing. Klik untuk mengelus'
 };
 
@@ -36,7 +37,8 @@ export function Cat() {
   const happy = now - Math.max(petAt, lastCheer()) < 2500;
   const stretching = now - lastEnd < 5000;
   const walking = !!walk && now < walk.until;
-  const mood: Mood = walking ? 'walk' : happy ? 'happy' : stretching ? 'stretch' : sleeping ? 'sleep' : 'idle';
+  const sad = hasLateDeadline(doc);
+  const mood: Mood = walking ? 'walk' : happy ? 'happy' : stretching ? 'stretch' : sleeping ? 'sleep' : sad ? 'sad' : 'idle';
 
   const walkTo = (target: number) => {
     const width = track.current?.clientWidth ?? 600;
@@ -89,7 +91,8 @@ export function Cat() {
     };
   }, [motion.on]);
 
-  const eyesOpen = mood === 'idle' && !blink;
+  const eyesOpen = (mood === 'idle' || mood === 'sad') && !blink;
+  const gy = mood === 'sad' ? 1.5 : gaze.y;
   const flip = walk?.facing === -1 ? 'translate(120 0) scale(-1 1)' : undefined;
 
   return (
@@ -122,22 +125,22 @@ export function Cat() {
                 <path d="M27 79Q31 82 35 79M39 79Q43 82 47 79" fill="none" />
               </g>
             )}
-            {(mood === 'idle' || mood === 'happy' || mood === 'stretch') && (
+            {(mood === 'idle' || mood === 'sad' || mood === 'happy' || mood === 'stretch') && (
               <g>
                 <path d="M86 86C106 88 110 68 98 60" fill="none" />
                 <ellipse cx="58" cy="74" rx="29" ry="22" />
                 <ellipse cx="47" cy="94" rx="7" ry="4" /><ellipse cx="69" cy="94" rx="7" ry="4" />
                 <g transform={mood === 'happy' ? 'rotate(-10 58 40)' : undefined}>
-                  <path d="M42 28L44 11L54 22M62 22L72 11L74 28" />
+                  {mood === 'sad' ? <path d="M42 31L33 22L49 25M67 25L83 22L74 31" /> : <path d="M42 28L44 11L54 22M62 22L72 11L74 28" />}
                   <circle cx="58" cy="40" r="20" />
                   {eyesOpen && (
                     <>
                       <circle cx="51" cy="39" r="4.2" fill="var(--text)" stroke="none" /><circle cx="65" cy="39" r="4.2" fill="var(--text)" stroke="none" />
-                      <circle cx={51 + gaze.x} cy={39 + gaze.y} r="2.1" fill="var(--ground)" stroke="none" /><circle cx={65 + gaze.x} cy={39 + gaze.y} r="2.1" fill="var(--ground)" stroke="none" />
+                      <circle cx={51 + gaze.x} cy={39 + gy} r="2.1" fill="var(--ground)" stroke="none" /><circle cx={65 + gaze.x} cy={39 + gy} r="2.1" fill="var(--ground)" stroke="none" />
                     </>
                   )}
                   {mood === 'happy' && <path d="M47 41Q51 36 55 41M61 41Q65 36 69 41" fill="none" />}
-                  {(mood === 'stretch' || (mood === 'idle' && blink)) && <path d="M47 40Q51 43 55 40M61 40Q65 43 69 40" fill="none" />}
+                  {(mood === 'stretch' || ((mood === 'idle' || mood === 'sad') && blink)) && <path d="M47 40Q51 43 55 40M61 40Q65 43 69 40" fill="none" />}
                   {mood === 'stretch' ? <ellipse cx="58" cy="50" rx="3.2" ry="4" fill="var(--ground)" /> : <path d="M55 47L58 49.5L61 47" fill="none" />}
                 </g>
               </g>

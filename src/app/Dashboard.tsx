@@ -4,6 +4,8 @@ import { finishIfDue } from '../lib/focus';
 import { getDoc, useSync } from '../lib/store';
 import { useNow } from '../lib/useNow';
 import { Ambient } from './Ambient';
+import { Calendar } from './Calendar';
+import { Deadlines } from './Deadlines';
 import { FocusPanel } from './FocusPanel';
 import { ProjectBoard } from './ProjectBoard';
 import { Shelf } from './Shelf';
@@ -23,15 +25,6 @@ function SyncChip() {
       <span class="dot" aria-hidden="true"></span>
       {STATUS_TEXT[status]}
     </p>
-  );
-}
-
-function Upcoming({ title, text }: { title: string; text: string }) {
-  return (
-    <section class="panel upcoming" aria-label={title}>
-      <h2>{title}</h2>
-      <p class="muted">{text}</p>
-    </section>
   );
 }
 
@@ -68,9 +61,16 @@ export function Dashboard({ device, onLogout }: { device: string; onLogout: () =
           </div>
         </header>
         <div class="grid">
-          <ProjectBoard />
-          <FocusPanel />
-          <Upcoming title="Kalender" text="Kalender, acara, dan tenggat menyusul di modul berikutnya." />
+          <div class="col col-work">
+            <ProjectBoard />
+            <Deadlines />
+          </div>
+          <div class="col col-focus">
+            <FocusPanel />
+          </div>
+          <div class="col col-plan">
+            <Calendar />
+          </div>
         </div>
         <Shelf now={now} />
       </div>

@@ -55,6 +55,21 @@ export interface Session extends Base {
   date: string;
 }
 
+export interface CalEvent extends Base {
+  date: string;
+  title: string;
+  start: string;
+  end: string;
+  categoryId: string;
+}
+
+export interface Deadline extends Base {
+  title: string;
+  due: string;
+  categoryId: string;
+  done: boolean;
+}
+
 export interface Doc {
   schema: 1;
   categories: Record<string, Category>;
@@ -62,10 +77,15 @@ export interface Doc {
   rules: Record<string, Rule>;
   focus: Record<string, FocusState>;
   sessions: Record<string, Session>;
+  events: Record<string, CalEvent>;
+  deadlines: Record<string, Deadline>;
 }
 
-export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions';
-export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions'];
+export type CollectionKey = 'categories' | 'tasks' | 'rules' | 'focus' | 'sessions' | 'events' | 'deadlines';
+export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules', 'focus', 'sessions', 'events', 'deadlines'];
+
+// Koleksi yang itemnya punya kategori, untuk dipindah saat kategori dihapus.
+export const CATEGORIZED: ('tasks' | 'rules' | 'events' | 'deadlines')[] = ['tasks', 'rules', 'events', 'deadlines'];
 
 export const FREQ_LABEL: Record<Freq, string> = { harian: 'tiap hari', mingguan: 'tiap minggu', bulanan: 'tiap bulan' };
 
@@ -81,7 +101,9 @@ export function emptyDoc(): Doc {
     tasks: {},
     rules: {},
     focus: {},
-    sessions: {}
+    sessions: {},
+    events: {},
+    deadlines: {}
   };
 }
 
@@ -95,7 +117,9 @@ export function normalize(raw: unknown): Doc {
     tasks: r.tasks ?? {},
     rules: r.rules ?? {},
     focus: r.focus ?? {},
-    sessions: r.sessions ?? {}
+    sessions: r.sessions ?? {},
+    events: r.events ?? {},
+    deadlines: r.deadlines ?? {}
   };
 }
 
@@ -157,4 +181,7 @@ export function recurringFor(doc: Doc, day: string): Task[] {
     .map((r) => ({ id: `${r.id}@${day}`, text: r.text, categoryId: r.categoryId, done: false, date: day, ruleId: r.id, occ: day, updatedAt: now }));
 }
 
-export const carriedDays = (t: Task, today = todayIso()) => (t.from && !t.done ? daysBetween(t.from, today) : 0);
+export const openDeadlines = (doc: Doc) => live(doc.deadlines).filter((d) => !d.done).sort((a, b) => a.due.localeCompare(b.due));
+export const hasLateDeadline = (doc: Doc, today = todayIso()) => openDeadlines(doc).some((d) => d.due < today);
+
+export const carriedDays =(t: Task, today = todayIso()) => (t.from && !t.done ? daysBetween(t.from, today) : 0);

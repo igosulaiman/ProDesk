@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { Category, live, newId } from '../lib/model';
+import { Base, CATEGORIZED, Category, live, newId } from '../lib/model';
 import { mutate, put, remove, useDoc } from '../lib/store';
 
 const MAX_NAME = 16;
@@ -41,28 +41,29 @@ export function CategoryManager({ cats }: { cats: Category[] }) {
     setError('');
     if (cats.length === 1) return setError('Minimal harus ada satu kategori.');
     const target = c.id === FALLBACK_ID ? cats.find((x) => x.id !== c.id)! : null;
-    const tasks = live(doc.tasks).filter((t) => t.categoryId === c.id);
-    const rules = live(doc.rules).filter((r) => r.categoryId === c.id);
+    const affected = CATEGORIZED.map((key) => [key, live(doc[key] as Record<string, Base & { categoryId: string }>).filter((x) => x.categoryId === c.id)] as const);
+    const moved = affected.reduce((n, [, items]) => n + items.length, 0);
+    const NOUN = { tasks: 'tugas', rules: 'tugas berulang', events: 'acara', deadlines: 'tenggat' } as const;
+    const parts = affected.filter(([, items]) => items.length).map(([key, items]) => `${items.length} ${NOUN[key]}`);
+    const movedText = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} dan ${parts[parts.length - 1]}` : parts[0];
     let targetName = target?.name ?? 'Umum';
     mutate((d) => {
-      let targetId = target?.id ?? FALLBACK_ID;
-      if (!target && (tasks.length || rules.length)) {
+      const targetId = target?.id ?? FALLBACK_ID;
+      if (!target && moved) {
         const existing = d.categories[FALLBACK_ID];
         if (!existing || existing.deleted) {
           put(d, 'categories', { id: FALLBACK_ID, name: 'Umum', order: Math.max(0, ...cats.map((x) => x.order)) + 1, updatedAt: 0 });
         } else targetName = existing.name;
       }
-      tasks.forEach((t) => put(d, 'tasks', { ...t, categoryId: targetId }));
-      rules.forEach((r) => put(d, 'rules', { ...r, categoryId: targetId }));
+      affected.forEach(([key, items]) => items.forEach((x) => put(d, key, { ...(x as any), categoryId: targetId })));
       remove(d, 'categories', c.id);
     });
-    const moved = tasks.length + rules.length;
-    setNotice(`"${c.name}" dihapus.` + (moved ? ` ${tasks.length} tugas pindah ke ${targetName}.` : ''));
+    setNotice(`"${c.name}" dihapus.` + (moved ? ` ${movedText} pindah ke ${targetName}.` : ''));
   };
 
   return (
     <div class="cat-manager">
-      <p class="muted small">Kategori dipakai di papan proyek, dan nanti juga di timer fokus, acara, dan tenggat.</p>
+      <p class="muted small">Kategori dipakai di papan proyek, timer fokus, acara, dan tenggat.</p>
       <ul class="cat-list">
         {cats.map((c) => (
           <li key={c.id}>
