@@ -1,0 +1,132 @@
+import { daysBetween, isoToDate, todayIso } from './date';
+
+// Setiap item punya updatedAt. Saat dua perangkat mengubah data bersamaan,
+// versi item yang paling baru yang dipakai. Item yang dihapus ditandai deleted,
+// supaya penghapusan juga ikut tersinkron ke perangkat lain.
+export interface Base {
+  id: string;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export interface Category extends Base {
+  name: string;
+  order: number;
+}
+
+export type Freq = 'harian' | 'mingguan' | 'bulanan';
+
+export interface Task extends Base {
+  text: string;
+  categoryId: string;
+  done: boolean;
+  date: string;
+  from?: string;
+  ruleId?: string;
+  occ?: string;
+}
+
+export interface Rule extends Base {
+  text: string;
+  categoryId: string;
+  freq: Freq;
+  start: string;
+}
+
+export interface Doc {
+  schema: 1;
+  categories: Record<string, Category>;
+  tasks: Record<string, Task>;
+  rules: Record<string, Rule>;
+}
+
+export type CollectionKey = 'categories' | 'tasks' | 'rules';
+export const COLLECTIONS: CollectionKey[] = ['categories', 'tasks', 'rules'];
+
+export const FREQ_LABEL: Record<Freq, string> = { harian: 'tiap hari', mingguan: 'tiap minggu', bulanan: 'tiap bulan' };
+
+export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
+// Kategori awal memakai id tetap, jadi dua perangkat yang baru dibuka tidak membuat kategori ganda.
+export function emptyDoc(): Doc {
+  const at = 1;
+  const cats: [string, string][] = [['cat-lppm', 'LPPM'], ['cat-paud', 'PAUD'], ['cat-kriselin', 'Kriselin'], ['cat-konten', 'Konten']];
+  return {
+    schema: 1,
+    categories: Object.fromEntries(cats.map(([id, name], i) => [id, { id, name, order: i, updatedAt: at }])),
+    tasks: {},
+    rules: {}
+  };
+}
+
+export function normalize(raw: unknown): Doc {
+  const base = emptyDoc();
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Partial<Doc>;
+  return {
+    schema: 1,
+    categories: { ...base.categories, ...(r.categories ?? {}) },
+    tasks: r.tasks ?? {},
+    rules: r.rules ?? {}
+  };
+}
+
+export function merge(a: Doc, b: Doc): Doc {
+  const out = emptyDoc() as Doc;
+  for (const key of COLLECTIONS) {
+    const left = a[key] as Record<string, Base>;
+    const right = b[key] as Record<string, Base>;
+    const merged: Record<string, Base> = {};
+    for (const id of new Set([...Object.keys(left), ...Object.keys(right)])) {
+      const x = left[id];
+      const y = right[id];
+      merged[id] = !x ? y : !y ? x : x.updatedAt > y.updatedAt ? x : y;
+    }
+    (out as any)[key] = merged;
+  }
+  return out;
+}
+
+const TOMBSTONE_DAYS = 45;
+export function prune(doc: Doc): Doc {
+  const limit = Date.now() - TOMBSTONE_DAYS * 86_400_000;
+  const out = { ...doc } as Doc;
+  for (const key of COLLECTIONS) {
+    const src = doc[key] as Record<string, Base>;
+    (out as any)[key] = Object.fromEntries(Object.entries(src).filter(([, v]) => !(v.deleted && v.updatedAt < limit)));
+  }
+  return out;
+}
+
+export const live = <T extends Base>(rec: Record<string, T>) => Object.values(rec).filter((x) => !x.deleted);
+
+export function ruleHits(r: Rule, day: string): boolean {
+  if (day < r.start) return false;
+  if (r.freq === 'harian') return true;
+  const a = isoToDate(r.start);
+  const b = isoToDate(day);
+  if (r.freq === 'mingguan') return a.getDay() === b.getDay();
+  const last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate();
+  return b.getDate() === Math.min(a.getDate(), last);
+}
+
+// Tugas yang belum selesai dari hari-hari lalu pindah ke hari ini.
+// Tugas berulang harian tidak dibawa, supaya tidak menumpuk.
+export function rollover(doc: Doc, today = todayIso()): Task[] {
+  const daily = new Set(live(doc.rules).filter((r) => r.freq === 'harian').map((r) => r.id));
+  const now = Date.now();
+  return live(doc.tasks)
+    .filter((t) => !t.done && t.date < today && !(t.ruleId && daily.has(t.ruleId)))
+    .map((t) => ({ ...t, date: today, from: t.from ?? t.date, updatedAt: now }));
+}
+
+// Id tugas berulang dibuat dari id aturan dan tanggalnya, jadi aman dibuat di dua perangkat sekaligus.
+export function recurringFor(doc: Doc, day: string): Task[] {
+  if (day < todayIso()) return [];
+  const now = Date.now();
+  return live(doc.rules)
+    .filter((r) => ruleHits(r, day) && !doc.tasks[`${r.id}@${day}`])
+    .map((r) => ({ id: `${r.id}@${day}`, text: r.text, categoryId: r.categoryId, done: false, date: day, ruleId: r.id, occ: day, updatedAt: now }));
+}
+
+export const carriedDays = (t: Task, today = todayIso()) => (t.from && !t.done ? daysBetween(t.from, today) : 0);
